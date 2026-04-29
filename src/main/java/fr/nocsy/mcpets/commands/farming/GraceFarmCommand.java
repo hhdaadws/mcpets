@@ -10,6 +10,8 @@ import fr.nocsy.mcpets.farming.GraceFarmManager;
 import fr.nocsy.mcpets.farming.PetTalent;
 import fr.nocsy.mcpets.farming.PetTalentRecord;
 import fr.nocsy.mcpets.farming.PetTalentService;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.command.Command;
@@ -23,6 +25,7 @@ import java.util.Optional;
 public class GraceFarmCommand implements CCommand {
 
     private static final String PERMISSION = "mcpets.farm.use";
+    private static final String ADMIN_PERMISSION = "mcpets.farm.admin";
 
     @Override
     public String getName() {
@@ -41,6 +44,10 @@ public class GraceFarmCommand implements CCommand {
 
     @Override
     public void execute(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("admin")) {
+            admin(sender, args);
+            return;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage("§cOnly players can use this command.");
             return;
@@ -143,6 +150,56 @@ public class GraceFarmCommand implements CCommand {
         String chest = record.chestBinding() == null ? "未绑定" : record.chestBinding().display();
         String running = GraceFarmManager.isRunning(player.getUniqueId(), pet.getId()) ? "工作中" : "未工作";
         player.sendMessage("§6[MCPets] §f" + pet.getId() + " §e状态：恩赐=" + grace + "，次元口袋=" + pocket + "，仓库=" + chest + "，" + running);
+    }
+
+    private void admin(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(ADMIN_PERMISSION)) {
+            sender.sendMessage("§cYou do not have permission.");
+            return;
+        }
+        if (args.length != 7
+                || !args[1].equalsIgnoreCase("talent")
+                || !args[2].equalsIgnoreCase("set")) {
+            sender.sendMessage("§6[MCPets] §e用法：/mcpetsfarm admin talent set <player> <petId> <grace|dimension_pocket> <true|false>");
+            return;
+        }
+
+        OfflinePlayer target = Bukkit.getOfflinePlayer(args[3]);
+        String petId = args[4];
+        Pet pet = Pet.getFromId(petId);
+        if (pet == null) {
+            sender.sendMessage("§6[MCPets] §e找不到宠物：§f" + petId);
+            return;
+        }
+
+        PetTalent talent = PetTalent.fromKey(args[5]);
+        if (talent == null) {
+            sender.sendMessage("§6[MCPets] §e未知技能：§f" + args[5] + " §e，可用：grace, dimension_pocket");
+            return;
+        }
+
+        Boolean granted = parseBoolean(args[6]);
+        if (granted == null) {
+            sender.sendMessage("§6[MCPets] §e最后一个参数只能是 true 或 false。");
+            return;
+        }
+
+        PetTalentService service = PetTalentService.forPlayer(target.getUniqueId());
+        PetTalentRecord record = service.setTalent(pet.getId(), talent, granted);
+        PlayerData.get(target.getUniqueId()).save();
+        String targetName = target.getName() == null ? args[3] : target.getName();
+        sender.sendMessage("§6[MCPets] §a已设置 §f" + targetName + " §a的 §f" + record.petId()
+                + " §a技能 §f" + talent.displayName() + " §a为 §f" + (granted ? "有" : "无"));
+    }
+
+    private Boolean parseBoolean(String raw) {
+        if (raw.equalsIgnoreCase("true")) {
+            return true;
+        }
+        if (raw.equalsIgnoreCase("false")) {
+            return false;
+        }
+        return null;
     }
 
     private Optional<Pet> resolvePet(Player player, String[] args) {

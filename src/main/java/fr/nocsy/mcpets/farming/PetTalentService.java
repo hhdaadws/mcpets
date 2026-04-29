@@ -47,6 +47,13 @@ public class PetTalentService {
         savedRecords.put(normalize(record.petId()), record.serialize());
     }
 
+    public PetTalentRecord setTalent(String petId, PetTalent talent, boolean granted) {
+        PetTalentRecord record = getRecord(petId);
+        record.markRolled(talent, granted);
+        save(record);
+        return record;
+    }
+
     public static void rollForGrantedPermission(UUID owner, String permission) {
         if (owner == null || permission == null) {
             return;
