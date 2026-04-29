@@ -51,15 +51,23 @@ public class GraceFarmManager {
         stop(owner.getUniqueId(), pet.getId());
         GraceFarmSession session = new GraceFarmSession(plugin, owner.getUniqueId(), pet, center.getBlock().getLocation());
         SESSIONS.put(key(owner.getUniqueId(), pet.getId()), session);
-        session.runTaskTimer(plugin, 1L, GraceFarmConfig.getInstance().getIntervalTicks());
+        session.start(GraceFarmConfig.getInstance().getIntervalTicks());
     }
 
     public static boolean stop(UUID owner, String petId) {
+        return stop(owner, petId, true);
+    }
+
+    static boolean stop(UUID owner, String petId, boolean restoreAi) {
         GraceFarmSession session = SESSIONS.remove(key(owner, petId));
         if (session == null) {
             return false;
         }
-        session.cancelSilently();
+        if (restoreAi) {
+            session.cancelAndRestore();
+        } else {
+            session.cancelSilently();
+        }
         return true;
     }
 
@@ -69,7 +77,7 @@ public class GraceFarmManager {
             if (sessionKey.startsWith(owner + ":")) {
                 GraceFarmSession removed = SESSIONS.remove(sessionKey);
                 if (removed != null) {
-                    removed.cancelSilently();
+                    removed.cancelAndRestore();
                     count++;
                 }
             }

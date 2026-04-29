@@ -1,6 +1,7 @@
 package fr.nocsy.mcpets.farming;
 
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.data.PetDespawnReason;
 import fr.nocsy.mcpets.data.livingpets.PetStats;
 import fr.nocsy.mcpets.farming.customcrops.CropSnapshot;
 import fr.nocsy.mcpets.farming.customcrops.CustomCropsFacade;
@@ -28,6 +29,7 @@ class GraceFarmSession extends BukkitRunnable {
     private final UUID owner;
     private final String petId;
     private final Location center;
+    private final GraceFarmPetControl petControl;
     private Pet pet;
     private boolean stopped;
 
@@ -37,6 +39,12 @@ class GraceFarmSession extends BukkitRunnable {
         this.pet = pet;
         this.petId = pet.getId();
         this.center = center;
+        this.petControl = GraceFarmPetControl.forPet(pet);
+    }
+
+    void start(long intervalTicks) {
+        petControl.begin();
+        runTaskTimer(plugin, 1L, intervalTicks);
     }
 
     @Override
@@ -47,7 +55,7 @@ class GraceFarmSession extends BukkitRunnable {
         }
         Player player = Bukkit.getPlayer(owner);
         if (player == null || !player.isOnline()) {
-            stop("主人离线，恩赐工作已停止。");
+            stop("主人离线，恩赐工作已停止。", false);
             return;
         }
         pet = Pet.getActivePetsForOwner(owner).stream()
@@ -55,7 +63,10 @@ class GraceFarmSession extends BukkitRunnable {
                 .findFirst()
                 .orElse(null);
         if (pet == null || !pet.isStillHere()) {
-            stop("宠物不在身边，恩赐工作已停止。");
+            stop("宠物不在身边，恩赐工作已停止。", false);
+            return;
+        }
+        if (!ownerStillHasPermission(player)) {
             return;
         }
         if (!GraceFarmManager.isCustomCropsAvailable()) {
@@ -83,7 +94,16 @@ class GraceFarmSession extends BukkitRunnable {
     }
 
     void cancelSilently() {
+        finish(false);
+    }
+
+    void cancelAndRestore() {
+        finish(true);
+    }
+
+    private void finish(boolean restoreAi) {
         stopped = true;
+        petControl.finish(restoreAi && canRestoreAi());
         cancel();
     }
 
@@ -162,6 +182,16 @@ class GraceFarmSession extends BukkitRunnable {
         stop("仓库已满，恩赐工作已停止。");
     }
 
+    private boolean ownerStillHasPermission(Player player) {
+        String permission = pet.getPermission();
+        if (pet.isCheckPermission() && (permission == null || !player.hasPermission(permission))) {
+            pet.despawn(PetDespawnReason.DONT_HAVE_PERM);
+            stop("宠物权限失效，恩赐工作已停止。", false);
+            return false;
+        }
+        return true;
+    }
+
     private double distanceToPet(Location target) {
         if (pet == null || !pet.isStillHere()) {
             return Double.MAX_VALUE;
@@ -178,11 +208,20 @@ class GraceFarmSession extends BukkitRunnable {
     }
 
     private void stop(String reason) {
+        stop(reason, true);
+    }
+
+    private void stop(String reason, boolean restoreAi) {
         stopped = true;
-        GraceFarmManager.stop(owner, petId);
+        GraceFarmManager.stop(owner, petId, restoreAi);
         Player player = Bukkit.getPlayer(owner);
         if (player != null) {
             player.sendMessage("§6[MCPets] §e" + reason);
         }
+    }
+
+    private boolean canRestoreAi() {
+        Player player = Bukkit.getPlayer(owner);
+        return player != null && player.isOnline() && pet != null && pet.isStillHere();
     }
 }
