@@ -39,6 +39,7 @@ public class GraceFarmConfig extends AbstractConfig {
 
     public void init() {
         super.init("Farm", "grace.yml");
+        reload();
     }
 
     @Override
