@@ -12,7 +12,8 @@ class GraceFarmPetControlTest {
     void beginPausesPetAiOnlyOnce() {
         AtomicInteger pauses = new AtomicInteger();
         AtomicInteger resumes = new AtomicInteger();
-        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet);
+        AtomicInteger stops = new AtomicInteger();
+        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet, stops::incrementAndGet);
 
         control.begin();
         control.begin();
@@ -22,10 +23,24 @@ class GraceFarmPetControlTest {
     }
 
     @Test
+    void beginClearsCurrentNavigationOnlyOnce() {
+        AtomicInteger pauses = new AtomicInteger();
+        AtomicInteger resumes = new AtomicInteger();
+        AtomicInteger stops = new AtomicInteger();
+        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet, stops::incrementAndGet);
+
+        control.begin();
+        control.begin();
+
+        assertEquals(1, stops.get());
+    }
+
+    @Test
     void finishRestoresAiForNormalStopOnlyOnce() {
         AtomicInteger pauses = new AtomicInteger();
         AtomicInteger resumes = new AtomicInteger();
-        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet);
+        AtomicInteger stops = new AtomicInteger();
+        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet, stops::incrementAndGet);
 
         control.begin();
         control.finish(true);
@@ -39,7 +54,8 @@ class GraceFarmPetControlTest {
     void finishDoesNotRestoreAiDuringShutdown() {
         AtomicInteger pauses = new AtomicInteger();
         AtomicInteger resumes = new AtomicInteger();
-        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet);
+        AtomicInteger stops = new AtomicInteger();
+        GraceFarmPetControl control = new GraceFarmPetControl(pauses::incrementAndGet, resumes::incrementAndGet, stops::incrementAndGet);
 
         control.begin();
         control.finish(false);

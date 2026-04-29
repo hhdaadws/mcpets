@@ -34,4 +34,12 @@ public class PathFindingUtils {
         moveTo(entity, entity.getLocation());
         registry.put(owner, entity.getLocation());
     }
+
+    /**
+     * Force the entity to replace any previous navigation target with its current location.
+     */
+    public static void forceStop(AbstractEntity entity, UUID owner) {
+        moveTo(entity, entity.getLocation());
+        registry.put(owner, entity.getLocation());
+    }
 }

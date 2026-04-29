@@ -39,7 +39,7 @@ class GraceFarmSession extends BukkitRunnable {
         this.pet = pet;
         this.petId = pet.getId();
         this.center = center;
-        this.petControl = GraceFarmPetControl.forPet(pet);
+        this.petControl = GraceFarmPetControl.forPet(pet, owner);
     }
 
     void start(long intervalTicks) {
@@ -85,6 +85,7 @@ class GraceFarmSession extends BukkitRunnable {
 
         Optional<GraceFarmTarget> target = selectTarget(facade, petLevel);
         if (target.isEmpty()) {
+            holdAtCenter();
             return;
         }
         if (!moveCloseEnough(target.get().location())) {
@@ -163,6 +164,15 @@ class GraceFarmSession extends BukkitRunnable {
         }
         PathFindingUtils.moveTo(pet.getActiveMob().getEntity(), BukkitAdapter.adapt(target.clone().add(0.5, 0, 0.5)));
         return false;
+    }
+
+    private void holdAtCenter() {
+        Location station = center.clone().add(0.5, 0, 0.5);
+        if (distanceToPet(station) > GraceFarmConfig.getInstance().getActionDistance()) {
+            PathFindingUtils.moveTo(pet.getActiveMob().getEntity(), BukkitAdapter.adapt(station));
+            return;
+        }
+        PathFindingUtils.forceStop(pet.getActiveMob().getEntity(), owner);
     }
 
     private void perform(Player player, CustomCropsFacade facade, StorageAdapter storage, GraceFarmTarget target) {

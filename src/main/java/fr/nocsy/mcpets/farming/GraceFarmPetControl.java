@@ -1,20 +1,25 @@
 package fr.nocsy.mcpets.farming;
 
 import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.utils.PathFindingUtils;
+
+import java.util.UUID;
 
 class GraceFarmPetControl {
 
     private final Runnable pauseAi;
     private final Runnable resumeAi;
+    private final Runnable stopNavigation;
     private boolean active;
 
-    GraceFarmPetControl(Runnable pauseAi, Runnable resumeAi) {
+    GraceFarmPetControl(Runnable pauseAi, Runnable resumeAi, Runnable stopNavigation) {
         this.pauseAi = pauseAi;
         this.resumeAi = resumeAi;
+        this.stopNavigation = stopNavigation;
     }
 
-    static GraceFarmPetControl forPet(Pet pet) {
-        return new GraceFarmPetControl(pet::stopAI, pet::AI);
+    static GraceFarmPetControl forPet(Pet pet, UUID owner) {
+        return new GraceFarmPetControl(pet::stopAI, pet::AI, () -> forceStop(pet, owner));
     }
 
     void begin() {
@@ -22,6 +27,7 @@ class GraceFarmPetControl {
             return;
         }
         pauseAi.run();
+        stopNavigation.run();
         active = true;
     }
 
@@ -33,5 +39,12 @@ class GraceFarmPetControl {
         if (restoreAi) {
             resumeAi.run();
         }
+    }
+
+    private static void forceStop(Pet pet, UUID owner) {
+        if (pet == null || owner == null || !pet.isStillHere() || pet.getActiveMob() == null || pet.getActiveMob().getEntity() == null) {
+            return;
+        }
+        PathFindingUtils.forceStop(pet.getActiveMob().getEntity(), owner);
     }
 }
