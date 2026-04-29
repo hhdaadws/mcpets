@@ -18,6 +18,8 @@ import fr.nocsy.mcpets.data.flags.FlagsManager;
 import fr.nocsy.mcpets.data.livingpets.PetStats;
 import fr.nocsy.mcpets.data.sql.Databases;
 import fr.nocsy.mcpets.data.sql.PlayerData;
+import fr.nocsy.mcpets.farming.GraceFarmConfig;
+import fr.nocsy.mcpets.farming.GraceFarmManager;
 import fr.nocsy.mcpets.listeners.EventListener;
 import fr.nocsy.mcpets.modeler.AbstractModeler;
 import fr.nocsy.mcpets.modeler.BetterModelModeler;
@@ -63,6 +65,7 @@ public class MCPets extends JavaPlugin {
         ItemsListConfig.getInstance().init();
         PetFoodConfig.getInstance().init();
         GlobalConfig.getInstance().init();
+        GraceFarmConfig.getInstance().init();
         LanguageConfig.getInstance().init();
         BlacklistConfig.getInstance().init();
         PetConfig.loadPets(AbstractConfig.getPath() + "Pets/", true);
@@ -116,6 +119,7 @@ public class MCPets extends JavaPlugin {
         modeler.registerListeners(this);
 
         loadConfigs();
+        GraceFarmManager.init(this);
         PetStats.saveStats();
 
         if (GlobalConfig.getInstance().isVelocityEnabled()) {
@@ -168,6 +172,7 @@ public class MCPets extends JavaPlugin {
         }
 
         Pet.clearPets();
+        GraceFarmManager.shutdown();
         PlayerData.saveDB();
         FlagsManager.stopFlags();
         Databases.closeConnection();

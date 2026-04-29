@@ -25,6 +25,9 @@ public class PlayerDataNoDatabase extends AbstractConfig {
     public ConcurrentHashMap<String, String> mapOfRegisteredInventories = new ConcurrentHashMap<>();
     @Getter
     @Setter
+    public ConcurrentHashMap<String, String> mapOfRegisteredTalents = new ConcurrentHashMap<>();
+    @Getter
+    @Setter
     private String lastActivePet;
 
     private PlayerDataNoDatabase(UUID uuid) {
@@ -52,6 +55,8 @@ public class PlayerDataNoDatabase extends AbstractConfig {
             getConfig().set("Inventories", new ArrayList<String>());
         if (getConfig().get("PetStats") == null)
             getConfig().set("PetStats", new ArrayList<String>());
+        if (getConfig().get("Talents") == null)
+            getConfig().set("Talents", new ArrayList<String>());
         if (getConfig().get("LastActivePet") == null)
             getConfig().set("LastActivePet", "");
 
@@ -85,6 +90,12 @@ public class PlayerDataNoDatabase extends AbstractConfig {
 
         getConfig().set("Inventories", serializedInventoriesMap);
 
+        ArrayList<String> serializedTalentsMap = new ArrayList<>();
+        for (String id : mapOfRegisteredTalents.keySet()) {
+            String serialized = id + ";" + mapOfRegisteredTalents.get(id);
+            serializedTalentsMap.add(serialized);
+        }
+        getConfig().set("Talents", serializedTalentsMap);
 
         ArrayList<String> serializedStatsMap = new ArrayList<>();
 
@@ -123,12 +134,21 @@ public class PlayerDataNoDatabase extends AbstractConfig {
         // Unserialize the inventories
         mapOfRegisteredInventories.clear();
         for (String seria : getConfig().getStringList("Inventories")) {
-            String[] table = seria.split(";");
+            String[] table = seria.split(";", 2);
+            if (table.length != 2)
+                continue;
             String id = table[0];
             String seriaInventory = table[1];
 
             mapOfRegisteredInventories.put(id, seriaInventory);
             PetInventory.unserialize(seria, uuid);
+        }
+        mapOfRegisteredTalents.clear();
+        for (String seria : getConfig().getStringList("Talents")) {
+            String[] table = seria.split(";", 2);
+            if (table.length != 2)
+                continue;
+            mapOfRegisteredTalents.put(table[0], table[1]);
         }
         lastActivePet = getConfig().getString("LastActivePet");
     }

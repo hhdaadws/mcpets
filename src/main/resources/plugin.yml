@@ -19,6 +19,7 @@ softdepend:
   - LuckPerms
   - PlaceholderAPI
   - ItemsAdder
+  - CustomCrops
 loadbefore: []
 
 # Plugin messaging channel "mcpets:sync" is registered in code via Bukkit.getMessenger()
@@ -35,6 +36,11 @@ commands:
     Usage: /mcmounts
     permission: mcpets.use
     aliases: [mounts]
+  mcpetsfarm:
+    description: MCPets CustomCrops farming assistant
+    Usage: /mcpetsfarm
+    permission: mcpets.farm.use
+    aliases: [petfarm]
 
 permissions:
   mcpets.use:
@@ -42,4 +48,8 @@ permissions:
   mcpets.admin:
     default: op
   mcpets.color:
+    default: op
+  mcpets.farm.use:
+    default: true
+  mcpets.farm.admin:
     default: op

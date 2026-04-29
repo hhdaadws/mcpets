@@ -73,7 +73,7 @@ public class Databases {
     public static void createSQLTables() {
         if (!GlobalConfig.getInstance().isDatabaseSupport())
             return;
-        getMySQL().query("CREATE TABLE IF NOT EXISTS " + table + " (id INT NOT NULL AUTO_INCREMENT, uuid TEXT, names TEXT, inventories LONGTEXT, data LONGTEXT, lastActivePet TEXT, primary key (id));");
+        getMySQL().query("CREATE TABLE IF NOT EXISTS " + table + " (id INT NOT NULL AUTO_INCREMENT, uuid TEXT, names TEXT, inventories LONGTEXT, data LONGTEXT, talents LONGTEXT, lastActivePet TEXT, primary key (id));");
         getMySQL().query("ALTER TABLE " + table + " MODIFY inventories LONGTEXT, MODIFY data LONGTEXT;");
         ResultSet rs = getMySQL().preparedQuery("SELECT count(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = 'lastActivePet'",
                 GlobalConfig.getInstance().getMySQL_DB(), table);
@@ -82,7 +82,16 @@ public class Databases {
                  getMySQL().query("ALTER TABLE " + table + " ADD lastActivePet TEXT;");
             }
         } catch (SQLException e) {
-            MCPets.getInstance().getLogger().log(Level.SEVERE, "Failed to check lastActivePet column", e);
+                MCPets.getInstance().getLogger().log(Level.SEVERE, "Failed to check lastActivePet column", e);
+        }
+        rs = getMySQL().preparedQuery("SELECT count(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = 'talents'",
+                GlobalConfig.getInstance().getMySQL_DB(), table);
+        try {
+            if (rs != null && rs.next() && rs.getInt(1) == 0) {
+                getMySQL().query("ALTER TABLE " + table + " ADD talents LONGTEXT;");
+            }
+        } catch (SQLException e) {
+            MCPets.getInstance().getLogger().log(Level.SEVERE, "Failed to check talents column", e);
         }
         createActivePetTable();
     }
@@ -125,6 +134,7 @@ public class Databases {
                     ConcurrentHashMap<String, String> names = unserializeData(playerData, "names");
                     names.remove("__active__");
                     pd.setMapOfRegisteredNames(names);
+                    pd.setMapOfRegisteredTalents(unserializeOptionalData(playerData, "talents"));
 
                     // Unserialize the pet inventories
                     pd.setMapOfRegisteredInventories(unserializeData(playerData, "inventories"));
@@ -187,6 +197,7 @@ public class Databases {
                     ConcurrentHashMap<String, String> names = unserializeData(playerData, "names");
                     names.remove("__active__");
                     pd.setMapOfRegisteredNames(names);
+                    pd.setMapOfRegisteredTalents(unserializeOptionalData(playerData, "talents"));
 
                     // Unserialize the pet inventories
                     pd.setMapOfRegisteredInventories(unserializeData(playerData, "inventories"));
@@ -223,6 +234,7 @@ public class Databases {
 
                 String names = buildStringSerialized(pd.getMapOfRegisteredNames());
                 String inventories = buildStringSerialized(pd.getMapOfRegisteredInventories());
+                String talents = buildStringSerialized(pd.getMapOfRegisteredTalents());
                 String lastActivePet = pd.getLastActivePet();
                 if (lastActivePet == null) lastActivePet = "";
 
@@ -234,8 +246,8 @@ public class Databases {
                 if (data.length() > 0)
                     data = new StringBuilder(data.substring(0, data.length() - 3));
 
-                getMySQL().preparedQuery("INSERT INTO " + table + " (uuid, names, inventories, data, lastActivePet) VALUES (?, ?, ?, ?, ?)",
-                        uuid.toString(), names, inventories, data.toString(), lastActivePet);
+                getMySQL().preparedQuery("INSERT INTO " + table + " (uuid, names, inventories, data, talents, lastActivePet) VALUES (?, ?, ?, ?, ?, ?)",
+                        uuid.toString(), names, inventories, data.toString(), talents, lastActivePet);
             }
         }
     }
@@ -251,6 +263,7 @@ public class Databases {
 
             String names = buildStringSerialized(pd.getMapOfRegisteredNames());
             String inventories = buildStringSerialized(pd.getMapOfRegisteredInventories());
+            String talents = buildStringSerialized(pd.getMapOfRegisteredTalents());
             String lastActivePet = pd.getLastActivePet();
             if (lastActivePet == null) lastActivePet = "";
 
@@ -266,8 +279,8 @@ public class Databases {
             getMySQL().preparedQuery("DELETE FROM " + table + " WHERE uuid=?", playerUUID.toString());
 
             // Then, insert the new data for the player
-            getMySQL().preparedQuery("INSERT INTO " + table + " (uuid, names, inventories, data, lastActivePet) VALUES (?, ?, ?, ?, ?)",
-                    playerUUID.toString(), names, inventories, data.toString(), lastActivePet);
+            getMySQL().preparedQuery("INSERT INTO " + table + " (uuid, names, inventories, data, talents, lastActivePet) VALUES (?, ?, ?, ?, ?, ?)",
+                    playerUUID.toString(), names, inventories, data.toString(), talents, lastActivePet);
         }
     }
 
@@ -349,6 +362,10 @@ public class Databases {
         String targetedResults = resultSet.getString(targetedColumn);
         ConcurrentHashMap<String, String> outputMap = new ConcurrentHashMap<>();
 
+        if (targetedResults == null || targetedResults.isBlank()) {
+            return outputMap;
+        }
+
         String[] seriaTable = targetedResults.split(";;;");
 
         for (String seriaContents : seriaTable) {
@@ -368,5 +385,13 @@ public class Databases {
         }
 
         return outputMap;
+    }
+
+    private static ConcurrentHashMap<String, String> unserializeOptionalData(ResultSet resultSet, String targetedColumn) {
+        try {
+            return unserializeData(resultSet, targetedColumn);
+        } catch (SQLException ignored) {
+            return new ConcurrentHashMap<>();
+        }
     }
 }

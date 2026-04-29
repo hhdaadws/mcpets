@@ -1,6 +1,7 @@
 package fr.nocsy.mcpets.commands;
 
 import fr.nocsy.mcpets.commands.mcpets.MCPetsCommand;
+import fr.nocsy.mcpets.commands.farming.GraceFarmCommand;
 import fr.nocsy.mcpets.commands.mounts.MountsCommand;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -17,6 +18,7 @@ public class CommandHandler implements CommandExecutor {
         commands.clear();
         commands.add(new MCPetsCommand());
         commands.add(new MountsCommand());
+        commands.add(new GraceFarmCommand());
         for (CCommand c : commands) {
             plugin.getCommand(c.getName()).setExecutor(new CommandHandler());
             plugin.getCommand(c.getName()).setTabCompleter(c.getCompleter());

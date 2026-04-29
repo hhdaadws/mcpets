@@ -23,6 +23,9 @@ public class PlayerData {
     @Getter
     @Setter
     private ConcurrentHashMap<String, String> mapOfRegisteredPetStats = new ConcurrentHashMap<>();
+    @Getter
+    @Setter
+    private ConcurrentHashMap<String, String> mapOfRegisteredTalents = new ConcurrentHashMap<>();
 
     @Getter
     @Setter
@@ -55,6 +58,7 @@ public class PlayerData {
                 PlayerDataNoDatabase pdn = PlayerDataNoDatabase.get(owner);
                 data.setMapOfRegisteredNames(pdn.mapOfRegisteredNames);
                 data.setMapOfRegisteredInventories(pdn.mapOfRegisteredInventories);
+                data.setMapOfRegisteredTalents(pdn.mapOfRegisteredTalents);
                 data.setLastActivePet(pdn.getLastActivePet());
                 registeredData.put(owner, data);
 
@@ -99,6 +103,7 @@ public class PlayerData {
             PlayerDataNoDatabase pdn = PlayerDataNoDatabase.get(uuid);
             pdn.setMapOfRegisteredNames(mapOfRegisteredNames);
             pdn.setLastActivePet(lastActivePet);
+            pdn.setMapOfRegisteredTalents(mapOfRegisteredTalents);
 
             mapOfRegisteredInventories.clear();
             HashMap<String, PetInventory> inventories = PetInventory.getPetInventories().get(this.getUuid());

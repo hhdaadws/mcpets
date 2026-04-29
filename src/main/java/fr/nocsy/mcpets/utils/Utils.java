@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.nocsy.mcpets.MCPets;
 import fr.nocsy.mcpets.data.config.BlacklistConfig;
+import fr.nocsy.mcpets.farming.PetTalentService;
 import io.lumine.mythic.api.skills.Skill;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.audience.Audience;
@@ -203,14 +204,18 @@ public class Utils {
      * Return false if we are unable to give the permission on a long term basis
      */
     public static boolean givePermission(final UUID uuid, final String permission) {
+        boolean saved = false;
         if (MCPets.getLuckPerms() != null) {
-            return PermsUtils.givePermission(uuid, permission);
+            saved = PermsUtils.givePermission(uuid, permission);
+            PetTalentService.rollForGrantedPermission(uuid, permission);
+            return saved;
         }
 
         if (Bukkit.getPlayer(uuid) != null) {
             // This is not saved in any file, just in the MCPets instance so it's not a viable solution
             // Hence we return false
             Bukkit.getPlayer(uuid).addAttachment(MCPets.getInstance(), permission, true);
+            PetTalentService.rollForGrantedPermission(uuid, permission);
             return false;
         }
         return false;
@@ -232,7 +237,8 @@ public class Utils {
      * Give permission async, returning a future that completes once LuckPerms has applied the change.
      */
     public static CompletableFuture<Void> givePermissionAsync(final UUID uuid, final String permission) {
-        return PermsUtils.givePermissionAsync(uuid, permission);
+        return PermsUtils.givePermissionAsync(uuid, permission)
+                .thenRun(() -> PetTalentService.rollForGrantedPermission(uuid, permission));
     }
 
     /**
