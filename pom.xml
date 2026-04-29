@@ -197,9 +197,8 @@
         <dependency>
             <groupId>net.momirealms</groupId>
             <artifactId>custom-crops</artifactId>
-            <version>3.6.50</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/../Custom-Crops/target/CustomCrops-3.6.50.jar</systemPath>
+            <version>3.6.40</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project>
