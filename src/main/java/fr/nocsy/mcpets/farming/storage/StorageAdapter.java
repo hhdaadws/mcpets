@@ -21,4 +21,8 @@ public interface StorageAdapter {
     List<ItemStack> addItems(Collection<ItemStack> items);
 
     String describe();
+
+    default boolean owns(StorageSlot slot) {
+        return false;
+    }
 }

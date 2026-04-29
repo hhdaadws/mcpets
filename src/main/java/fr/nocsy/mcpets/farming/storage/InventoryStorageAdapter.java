@@ -110,6 +110,11 @@ public class InventoryStorageAdapter implements StorageAdapter {
         return description;
     }
 
+    @Override
+    public boolean owns(StorageSlot slot) {
+        return slot != null && slot.inventory() == inventory;
+    }
+
     private void mergeIntoExisting(ItemStack remaining) {
         List<Integer> slots = occupiedSlots();
         for (int slot : slots) {

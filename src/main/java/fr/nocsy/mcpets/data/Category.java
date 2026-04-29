@@ -2,6 +2,7 @@ package fr.nocsy.mcpets.data;
 
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
+import fr.nocsy.mcpets.farming.PetTalentLore;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -102,7 +103,8 @@ public class Category {
             inventory.setItem(invSize-1, Items.page(this, page));
         for (int i = 0; i < showedPets.size(); i++) {
             final Pet pet = showedPets.get(i);
-            inventory.setItem(i,  pet.buildItem(pet.getIcon(), true, null, null, null, null, 0, null));
+            final ItemStack icon = pet.buildItem(pet.getIcon(), true, null, null, null, null, 0, null);
+            inventory.setItem(i, PetTalentLore.applyStoredTalents(p.getUniqueId(), pet, icon));
         }
         p.openInventory(inventory);
         Category.registerPlayerView(p, this);

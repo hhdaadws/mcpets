@@ -4,9 +4,11 @@ import fr.nocsy.mcpets.data.Items;
 import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
+import fr.nocsy.mcpets.farming.PetTalentLore;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -40,7 +42,8 @@ public class PetInteractionMenu {
             inventory.setItem(6, pet.getSignalStick());
         if (pet.getInventorySize() > 0)
             inventory.setItem(7, Items.INVENTORY.getItem());
-        inventory.setItem(4, pet.buildItem(Items.petInfo(pet), true, null, null, null, null, 0, null));
+        ItemStack info = pet.buildItem(Items.petInfo(pet), true, null, null, null, null, 0, null);
+        inventory.setItem(4, PetTalentLore.applyStoredTalents(owner, pet, info));
     }
 
     public void open(final Player p) {

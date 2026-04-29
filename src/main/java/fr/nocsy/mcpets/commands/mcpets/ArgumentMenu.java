@@ -7,9 +7,11 @@ import fr.nocsy.mcpets.data.config.FormatArg;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.inventories.PetInventoryHolder;
+import fr.nocsy.mcpets.farming.PetTalentLore;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -83,7 +85,8 @@ public class ArgumentMenu extends AArgument {
             inventory.setItem(2, Items.SKINS.getItem());
         if (GlobalConfig.getInstance().isNameable())
             inventory.setItem(3, Items.RENAME.getItem());
-        inventory.setItem(4, pet.buildItem(Items.petInfo(pet), true, null, null, null, null, 0, null));
+        ItemStack info = pet.buildItem(Items.petInfo(pet), true, null, null, null, null, 0, null);
+        inventory.setItem(4, PetTalentLore.applyStoredTalents(p.getUniqueId(), pet, info));
 
         p.openInventory(inventory);
     }

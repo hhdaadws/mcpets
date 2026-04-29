@@ -6,9 +6,11 @@ import fr.nocsy.mcpets.data.Pet;
 import fr.nocsy.mcpets.data.config.GlobalConfig;
 import fr.nocsy.mcpets.data.config.Language;
 import fr.nocsy.mcpets.data.sql.PlayerData;
+import fr.nocsy.mcpets.farming.PetTalentLore;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,7 +71,8 @@ public class PetMenu {
         // Let's fill tbe view with the selected pets
         this.inventory = new PetInventoryHolder(invSize, title, PetInventoryHolder.Type.PET_MENU).getInventory();
         for (final Pet pet : selectedPets) {
-            inventory.addItem(pet.buildItem(pet.getIcon(), true, null, null, null, null, 0, null));
+            ItemStack icon = pet.buildItem(pet.getIcon(), true, null, null, null, null, 0, null);
+            inventory.addItem(PetTalentLore.applyStoredTalents(owner, pet, icon));
         }
 
         // If we need to add a pager, we do so
